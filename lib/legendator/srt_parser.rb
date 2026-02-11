@@ -79,8 +79,8 @@ module Legendator
       # Remove null bytes and other control characters (keep newlines and tabs)
       content = content.gsub(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/, "")
 
-      # Remove HTML tags commonly found in subtitles
-      content = content.gsub(/<\/?[ibIB]>/, "")
+      # Remove HTML tags commonly found in subtitles (keep <i> for italics)
+      content = content.gsub(/<\/?[bB]>/, "")
       content = content.gsub(/<font[^>]*>|<\/font>/i, "")
 
       content

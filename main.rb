@@ -113,6 +113,111 @@ def cmd_dry_run(file, options)
   puts "=" * 50
 end
 
+def cmd_debug(file, options)
+  content = File.read(file)
+
+  parser = Legendator::SrtParser.new(content)
+  entries = parser.parse
+  texts = parser.extract_texts
+  timestamps = parser.extract_timestamps
+
+  counter = Legendator::TokenCounter.new
+  breaker = Legendator::FileBreaker.new(
+    token_counter: counter,
+    max_tokens_per_chunk: options[:max_tokens]
+  )
+  chunks = breaker.break_into_chunks(texts)
+
+  # Build the same prompts the AI client would use
+  lang_names = {
+    "pt-BR" => "Brazilian Portuguese", "pt-PT" => "European Portuguese",
+    "es" => "Spanish", "fr" => "French", "de" => "German",
+    "it" => "Italian", "ja" => "Japanese", "ko" => "Korean",
+    "zh" => "Simplified Chinese", "en" => "English"
+  }
+  lang = lang_names[options[:lang]] || options[:lang]
+
+  system_prompt = <<~PROMPT
+    You are a professional subtitle translator. Translate subtitles to #{lang}.
+
+    Rules:
+    - Maintain the exact same ID numbers
+    - Translate naturally, as spoken dialogue (not literal/robotic)
+    - Keep proper nouns (character names, place names) as they are commonly known in #{lang}
+    - Preserve line breaks within subtitles using <br> placeholder
+    - Return ONLY valid JSON in this exact format: {"translations": {"1": "translated text", "2": "translated text"}}
+    - Do NOT add any explanation, markdown, or extra text
+  PROMPT
+
+  if options[:context] && !options[:context].strip.empty?
+    system_prompt += "\nContext about this content: #{options[:context]}\n"
+    system_prompt += "Use this context to improve translation accuracy (character names, tone, setting).\n"
+  end
+
+  debug_data = {
+    file: file,
+    file_size_bytes: File.size(file),
+    encoding_info: {
+      raw_encoding: content.encoding.to_s,
+      valid_utf8: content.valid_encoding?
+    },
+    parser: {
+      total_entries: entries.size,
+      entries: entries.map { |e|
+        {
+          id: e.id,
+          timestamp: e.timestamp,
+          text: e.text,
+          text_length: e.text.length,
+          token_count: counter.count(e.text)
+        }
+      }
+    },
+    texts_hash: texts,
+    timestamps_hash: timestamps,
+    chunking: {
+      max_tokens_per_chunk: options[:max_tokens],
+      token_method: counter.method_used,
+      total_chunks: chunks.size,
+      summary: breaker.summary(chunks),
+      chunks: chunks.each_with_index.map { |chunk, i|
+        chunk_text = breaker.format_chunk(chunk)
+        user_prompt = "Translate these subtitles. Each line is formatted as ID|text:\n\n#{chunk_text}"
+        {
+          chunk_index: i,
+          entry_count: chunk.entries.size,
+          token_count: chunk.token_count,
+          entry_ids: chunk.entries.keys.sort,
+          formatted_text: chunk_text,
+          ai_request: {
+            system_prompt: system_prompt,
+            user_prompt: user_prompt
+          }
+        }
+      }
+    },
+    options: {
+      provider: options[:provider],
+      model: options[:model],
+      target_language: options[:lang],
+      context: options[:context],
+      max_tokens: options[:max_tokens]
+    }
+  }
+
+  output_file = options[:output] || file.sub(/\.srt\z/i, "_debug.json")
+  File.write(output_file, JSON.pretty_generate(debug_data))
+
+  puts "=" * 50
+  puts "DEBUG EXPORT - #{file}"
+  puts "=" * 50
+  puts "Entries parsed: #{entries.size}"
+  puts "Chunks: #{chunks.size}"
+  puts "Token method: #{counter.method_used}"
+  puts "Output: #{output_file}"
+  puts "=" * 50
+end
+
 def cmd_info(file, _options)
   content = File.read(file)
   parser = Legendator::SrtParser.new(content)
@@ -164,6 +269,11 @@ when "info"
   abort "File not found: #{file}" unless File.exist?(file)
   cmd_info(file, options)
 
+when "debug"
+  abort "Usage: ruby main.rb debug <file.srt> [options]" unless file
+  abort "File not found: #{file}" unless File.exist?(file)
+  cmd_debug(file, options)
+
 else
   puts "Legendator - Subtitle Translator (Pure Ruby)"
   puts ""
@@ -171,6 +281,7 @@ else
   puts "  ruby main.rb translate <file.srt> [options]  - Translate an SRT file"
   puts "  ruby main.rb dry-run <file.srt> [options]    - Estimate without calling AI"
   puts "  ruby main.rb info <file.srt>                 - Show file information"
+  puts "  ruby main.rb debug <file.srt> [options]      - Export debug JSON with all intermediate data"
   puts ""
   puts "Options:"
   puts "  --provider=openai|openrouter"

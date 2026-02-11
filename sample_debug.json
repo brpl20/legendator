@@ -1,0 +1,186 @@
+{
+  "file": "/Users/brpl20/code/legendator/sample.srt",
+  "file_size_bytes": 1257,
+  "encoding_info": {
+    "raw_encoding": "UTF-8",
+    "valid_utf8": true
+  },
+  "parser": {
+    "total_entries": 14,
+    "entries": [
+      {
+        "id": 1,
+        "timestamp": "00:00:01,000 --> 00:00:04,000",
+        "text": "The world is changed.",
+        "text_length": 21,
+        "token_count": 5
+      },
+      {
+        "id": 2,
+        "timestamp": "00:00:04,500 --> 00:00:07,000",
+        "text": "I feel it in the water.",
+        "text_length": 23,
+        "token_count": 7
+      },
+      {
+        "id": 3,
+        "timestamp": "00:00:07,500 --> 00:00:10,000",
+        "text": "I feel it in the earth.",
+        "text_length": 23,
+        "token_count": 7
+      },
+      {
+        "id": 4,
+        "timestamp": "00:00:10,500 --> 00:00:13,000",
+        "text": "I smell it in the air.",
+        "text_length": 22,
+        "token_count": 7
+      },
+      {
+        "id": 5,
+        "timestamp": "00:00:14,000 --> 00:00:18,000",
+        "text": "Much that once was is lost,\nfor none now live who remember it.",
+        "text_length": 62,
+        "token_count": 15
+      },
+      {
+        "id": 6,
+        "timestamp": "00:00:20,000 --> 00:00:25,000",
+        "text": "It began with the forging\nof the Great Rings.",
+        "text_length": 45,
+        "token_count": 11
+      },
+      {
+        "id": 7,
+        "timestamp": "00:00:26,000 --> 00:00:30,000",
+        "text": "Three were given to the Elves,\nimmortal, wisest and fairest of all beings.",
+        "text_length": 74,
+        "token_count": 20
+      },
+      {
+        "id": 8,
+        "timestamp": "00:00:31,000 --> 00:00:35,000",
+        "text": "Seven to the Dwarf-Lords,\ngreat miners and craftsmen of the mountain halls.",
+        "text_length": 75,
+        "token_count": 17
+      },
+      {
+        "id": 9,
+        "timestamp": "00:00:36,000 --> 00:00:40,000",
+        "text": "And nine, nine rings were gifted to the race of Men,\nwho above all else desire power.",
+        "text_length": 85,
+        "token_count": 20
+      },
+      {
+        "id": 10,
+        "timestamp": "00:00:41,000 --> 00:00:45,000",
+        "text": "For within these rings was bound the strength\nand the will to govern each race.",
+        "text_length": 79,
+        "token_count": 17
+      },
+      {
+        "id": 11,
+        "timestamp": "00:00:46,000 --> 00:00:50,000",
+        "text": "But they were all of them deceived,\nfor another ring was made.",
+        "text_length": 62,
+        "token_count": 15
+      },
+      {
+        "id": 12,
+        "timestamp": "00:00:51,000 --> 00:00:56,000",
+        "text": "In the land of Mordor, in the fires of Mount Doom,\nthe Dark Lord Sauron forged a master ring.",
+        "text_length": 93,
+        "token_count": 25
+      },
+      {
+        "id": 13,
+        "timestamp": "00:00:57,000 --> 00:01:02,000",
+        "text": "And into this ring he poured his cruelty,\nhis malice and his will to dominate all life.",
+        "text_length": 87,
+        "token_count": 20
+      },
+      {
+        "id": 14,
+        "timestamp": "00:01:03,000 --> 00:01:06,000",
+        "text": "One ring to rule them all.",
+        "text_length": 26,
+        "token_count": 7
+      }
+    ]
+  },
+  "texts_hash": {
+    "1": "The world is changed.",
+    "2": "I feel it in the water.",
+    "3": "I feel it in the earth.",
+    "4": "I smell it in the air.",
+    "5": "Much that once was is lost, for none now live who remember it.",
+    "6": "It began with the forging of the Great Rings.",
+    "7": "Three were given to the Elves, immortal, wisest and fairest of all beings.",
+    "8": "Seven to the Dwarf-Lords, great miners and craftsmen of the mountain halls.",
+    "9": "And nine, nine rings were gifted to the race of Men, who above all else desire power.",
+    "10": "For within these rings was bound the strength and the will to govern each race.",
+    "11": "But they were all of them deceived, for another ring was made.",
+    "12": "In the land of Mordor, in the fires of Mount Doom, the Dark Lord Sauron forged a master ring.",
+    "13": "And into this ring he poured his cruelty, his malice and his will to dominate all life.",
+    "14": "One ring to rule them all."
+  },
+  "timestamps_hash": {
+    "1": "00:00:01,000 --> 00:00:04,000",
+    "2": "00:00:04,500 --> 00:00:07,000",
+    "3": "00:00:07,500 --> 00:00:10,000",
+    "4": "00:00:10,500 --> 00:00:13,000",
+    "5": "00:00:14,000 --> 00:00:18,000",
+    "6": "00:00:20,000 --> 00:00:25,000",
+    "7": "00:00:26,000 --> 00:00:30,000",
+    "8": "00:00:31,000 --> 00:00:35,000",
+    "9": "00:00:36,000 --> 00:00:40,000",
+    "10": "00:00:41,000 --> 00:00:45,000",
+    "11": "00:00:46,000 --> 00:00:50,000",
+    "12": "00:00:51,000 --> 00:00:56,000",
+    "13": "00:00:57,000 --> 00:01:02,000",
+    "14": "00:01:03,000 --> 00:01:06,000"
+  },
+  "chunking": {
+    "max_tokens_per_chunk": 350000,
+    "token_method": "tiktoken",
+    "total_chunks": 1,
+    "summary": {
+      "total_chunks": 1,
+      "total_entries": 14,
+      "total_tokens": 218,
+      "max_chunk_tokens": 218,
+      "avg_chunk_tokens": 218
+    },
+    "chunks": [
+      {
+        "chunk_index": 0,
+        "entry_count": 14,
+        "token_count": 218,
+        "entry_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "formatted_text": "1|The world is changed.\n2|I feel it in the water.\n3|I feel it in the earth.\n4|I smell it in the air.\n5|Much that once was is lost, for none now live who remember it.\n6|It began with the forging of the Great Rings.\n7|Three were given to the Elves, immortal, wisest and fairest of all beings.\n8|Seven to the Dwarf-Lords, great miners and craftsmen of the mountain halls.\n9|And nine, nine rings were gifted to the race of Men, who above all else desire power.\n10|For within these rings was bound the strength and the will to govern each race.\n11|But they were all of them deceived, for another ring was made.\n12|In the land of Mordor, in the fires of Mount Doom, the Dark Lord Sauron forged a master ring.\n13|And into this ring he poured his cruelty, his malice and his will to dominate all life.\n14|One ring to rule them all."
+      }
+    ]
+  },
+  "options": {
+    "provider": "openai",
+    "model": "gpt-4.1-mini",
+    "target_language": "pt-BR",
+    "context": null,
+    "max_tokens": 350000
+  }
+}

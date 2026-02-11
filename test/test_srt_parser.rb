@@ -65,13 +65,13 @@ class TestSrtParser < Minitest::Test
     assert_equal "Hello world.", entries.first.text
   end
 
-  def test_strips_html_tags
+  def test_strips_bold_but_keeps_italic
     content = "1\n00:00:01,000 --> 00:00:04,000\n<i>Hello</i> <b>world</b>.\n\n"
     parser = Legendator::SrtParser.new(content)
     entries = parser.parse
 
     assert_equal 1, entries.size
-    assert_equal "Hello world.", entries.first.text
+    assert_equal "<i>Hello</i> world.", entries.first.text
   end
 
   def test_strips_font_tags

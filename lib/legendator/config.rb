@@ -13,7 +13,7 @@ module Legendator
     end
 
     def self.max_tokens_per_chunk
-      ENV.fetch("MAX_TOKENS_PER_CHUNK", "350000").to_i
+      ENV.fetch("MAX_TOKENS_PER_CHUNK", "6000").to_i
     end
 
     def self.prompt_overhead

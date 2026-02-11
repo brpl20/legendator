@@ -6,7 +6,7 @@ module Legendator
   class AiClient
     PROVIDERS = {
       openai: {
-        base_url: "https://api.openai.com/v1/chat/completions",
+        base_url: "https://api.openai.com/v1/responses",
         env_key: "OPENAI_API_KEY"
       },
       openrouter: {
@@ -47,17 +47,27 @@ module Legendator
     def chat(system_prompt:, user_prompt:, temperature: Config.temperature)
       uri = URI(@base_url)
 
-      body = {
-        model: @model,
-        temperature: temperature,
-        messages: [
-          { role: "system", content: system_prompt },
-          { role: "user", content: user_prompt }
-        ]
-      }
-
-      # Request JSON response format (supported by OpenAI and OpenRouter)
-      body[:response_format] = { type: "json_object" }
+      body = if @provider == :openai
+        {
+          model: @model,
+          temperature: temperature,
+          input: [
+            { role: "system", content: [{ type: "input_text", text: system_prompt }] },
+            { role: "user", content: [{ type: "input_text", text: user_prompt }] }
+          ],
+          text: { format: { type: "json_object" } }
+        }
+      else
+        {
+          model: @model,
+          temperature: temperature,
+          messages: [
+            { role: "system", content: system_prompt },
+            { role: "user", content: user_prompt }
+          ],
+          response_format: { type: "json_object" }
+        }
+      end
 
       headers = {
         "Content-Type" => "application/json",
@@ -72,8 +82,8 @@ module Legendator
 
       http = Net::HTTP.new(uri.host, uri.port)
       http.use_ssl = true
-      http.read_timeout = 120
-      http.open_timeout = 30
+      http.read_timeout = 900
+      http.open_timeout = 60
 
       # Configure SSL cert store without CRL checking (macOS/rbenv compatibility)
       cert_store = OpenSSL::X509::Store.new
@@ -96,14 +106,25 @@ module Legendator
       end
 
       parsed = JSON.parse(raw_response.body)
-      choice = parsed.dig("choices", 0, "message", "content") || ""
-      usage = parsed["usage"] || {}
+      if @provider == :openai
+        choice = parsed.dig("output", 0, "content", 0, "text") || ""
+        usage = parsed["usage"] || {}
+        input_tokens = usage["input_tokens"] || 0
+        output_tokens = usage["output_tokens"] || 0
+        model = parsed["model"] || @model
+      else
+        choice = parsed.dig("choices", 0, "message", "content") || ""
+        usage = parsed["usage"] || {}
+        input_tokens = usage["prompt_tokens"] || 0
+        output_tokens = usage["completion_tokens"] || 0
+        model = parsed["model"] || @model
+      end
 
       Response.new(
         content: choice,
-        input_tokens: usage["prompt_tokens"] || 0,
-        output_tokens: usage["completion_tokens"] || 0,
-        model: parsed["model"] || @model,
+        input_tokens: input_tokens,
+        output_tokens: output_tokens,
+        model: model,
         raw: parsed
       )
     end

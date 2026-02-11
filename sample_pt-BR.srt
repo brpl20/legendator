@@ -1,0 +1,55 @@
+1
+00:00:01,000 --> 00:00:04,000
+O mundo mudou.
+
+2
+00:00:04,500 --> 00:00:07,000
+Eu sinto isso na água.
+
+3
+00:00:07,500 --> 00:00:10,000
+Eu sinto isso na terra.
+
+4
+00:00:10,500 --> 00:00:13,000
+Eu sinto isso no ar.
+
+5
+00:00:14,000 --> 00:00:18,000
+Muito do que um dia foi se perdeu, pois ninguém vive agora que se lembre disso.
+
+6
+00:00:20,000 --> 00:00:25,000
+Tudo começou com a forja dos Grandes Anéis.
+
+7
+00:00:26,000 --> 00:00:30,000
+Três foram dados aos Elfos, imortais, os mais sábios e belos de todos os seres.
+
+8
+00:00:31,000 --> 00:00:35,000
+Sete aos Senhores Anões, grandes mineradores e artesãos dos salões das montanhas.
+
+9
+00:00:36,000 --> 00:00:40,000
+E nove, nove anéis foram dados à raça dos Homens, que acima de tudo desejam poder.
+
+10
+00:00:41,000 --> 00:00:45,000
+Pois dentro desses anéis estava preso o poder e a vontade de governar cada raça.
+
+11
+00:00:46,000 --> 00:00:50,000
+Mas todos eles foram enganados, pois outro anel foi feito.
+
+12
+00:00:51,000 --> 00:00:56,000
+Na terra de Mordor, nas chamas da Montanha da Perdição, o Senhor das Trevas Sauron forjou um anel mestre.
+
+13
+00:00:57,000 --> 00:01:02,000
+E nesse anel ele colocou sua crueldade, sua malícia e sua vontade de dominar toda a vida.
+
+14
+00:01:03,000 --> 00:01:06,000
+Um anel para governá-los todos.
