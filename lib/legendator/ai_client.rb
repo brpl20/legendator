@@ -20,11 +20,11 @@ module Legendator
     def initialize(provider: Config.provider, model: Config.model, api_key: nil)
       @provider = provider.to_sym
       @model = model
-      @api_key = api_key || ENV[PROVIDERS.dig(@provider, :env_key)]
+      @api_key = api_key || configured_api_key
       @base_url = PROVIDERS.dig(@provider, :base_url)
 
       raise "Unknown provider: #{@provider}" unless PROVIDERS.key?(@provider)
-      raise "API key not set for #{@provider}. Set #{PROVIDERS.dig(@provider, :env_key)}" if @api_key.nil? || @api_key.empty?
+      raise "API key not set for #{@provider}. Set #{PROVIDERS.dig(@provider, :env_key)} or configure via Legendator.configure" if @api_key.nil? || @api_key.empty?
     end
 
     # Send a translation request for a chunk of subtitles
@@ -130,6 +130,18 @@ module Legendator
     end
 
     private
+
+    def configured_api_key
+      config = Legendator.configuration
+      case @provider
+      when :openai
+        config.openai_api_key || ENV[PROVIDERS.dig(:openai, :env_key)]
+      when :openrouter
+        config.openrouter_api_key || ENV[PROVIDERS.dig(:openrouter, :env_key)]
+      else
+        ENV[PROVIDERS.dig(@provider, :env_key)]
+      end
+    end
 
     def build_system_prompt(target_language, context)
       lang_names = {

@@ -1,27 +1,27 @@
 module Legendator
   module Config
     def self.provider
-      ENV.fetch("DEFAULT_PROVIDER", "openai").to_sym
+      Legendator.configuration.provider
     end
 
     def self.model
-      ENV.fetch("DEFAULT_MODEL", "gpt-4.1-mini")
+      Legendator.configuration.model
     end
 
     def self.target_language
-      ENV.fetch("DEFAULT_TARGET_LANGUAGE", "pt-BR")
+      Legendator.configuration.target_language
     end
 
     def self.max_tokens_per_chunk
-      ENV.fetch("MAX_TOKENS_PER_CHUNK", "6000").to_i
+      Legendator.configuration.max_tokens_per_chunk
     end
 
     def self.prompt_overhead
-      ENV.fetch("PROMPT_OVERHEAD", "200").to_i
+      Legendator.configuration.prompt_overhead
     end
 
     def self.temperature
-      ENV.fetch("TEMPERATURE", "0.1").to_f
+      Legendator.configuration.temperature
     end
   end
 end
