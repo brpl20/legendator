@@ -20,7 +20,7 @@ module Legendator
     def initialize(provider: Config.provider, model: Config.model, api_key: nil)
       @provider = provider.to_sym
       @model = model
-      @api_key = api_key || ENV[PROVIDERS.dig(@provider, :env_key)]
+      @api_key = api_key || Legendator.configuration.api_key_for(@provider)
       @base_url = PROVIDERS.dig(@provider, :base_url)
 
       raise "Unknown provider: #{@provider}" unless PROVIDERS.key?(@provider)

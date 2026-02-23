@@ -11,7 +11,8 @@ module Legendator
       target_language: Config.target_language,
       context: nil,
       max_tokens_per_chunk: Config.max_tokens_per_chunk,
-      api_key: nil
+      api_key: nil,
+      logger: nil
     )
       @provider = provider.to_sym
       @model = model
@@ -19,6 +20,7 @@ module Legendator
       @context = context
       @max_tokens = max_tokens_per_chunk
       @api_key = api_key
+      @logger = logger
 
       @token_counter = TokenCounter.new(model: @model)
       @file_breaker = FileBreaker.new(
@@ -29,7 +31,7 @@ module Legendator
 
     # Run the full pipeline on an SRT file
     def run(srt_content)
-      puts "[1/5] Parsing SRT file..."
+      log "[1/5] Parsing SRT file..."
       parser = SrtParser.new(srt_content)
       texts = parser.extract_texts
       timestamps = parser.extract_timestamps
@@ -38,15 +40,15 @@ module Legendator
         raise "No subtitles found in the file"
       end
 
-      puts "     Found #{texts.size} subtitles"
-      puts "     Token counting method: #{@token_counter.method_used}"
+      log "     Found #{texts.size} subtitles"
+      log "     Token counting method: #{@token_counter.method_used}"
 
-      puts "[2/5] Breaking into chunks..."
+      log "[2/5] Breaking into chunks..."
       chunks = @file_breaker.break_into_chunks(texts)
       chunks_info = @file_breaker.summary(chunks)
-      puts "     #{chunks_info[:total_chunks]} chunks, ~#{chunks_info[:total_tokens]} tokens total"
+      log "     #{chunks_info[:total_chunks]} chunks, ~#{chunks_info[:total_tokens]} tokens total"
 
-      puts "[3/5] Translating with #{@provider}/#{@model}..."
+      log "[3/5] Translating with #{@provider}/#{@model}..."
       client = AiClient.new(provider: @provider, model: @model, api_key: @api_key)
 
       all_translations = {}
@@ -55,7 +57,7 @@ module Legendator
 
       chunks.each_with_index do |chunk, i|
         chunk_text = @file_breaker.format_chunk(chunk)
-        puts "     Chunk #{i + 1}/#{chunks.size} (#{chunk.entries.size} subtitles, ~#{chunk.token_count} tokens)..."
+        log "     Chunk #{i + 1}/#{chunks.size} (#{chunk.entries.size} subtitles, ~#{chunk.token_count} tokens)..."
 
         result = client.translate(
           chunk_text,
@@ -71,17 +73,17 @@ module Legendator
         sleep(0.5) if i < chunks.size - 1
       end
 
-      puts "[4/5] Reconstructing SRT..."
+      log "[4/5] Reconstructing SRT..."
       reconstructor = SrtReconstructor.new(all_translations, timestamps, texts)
       srt_output = reconstructor.build
       coverage = reconstructor.coverage_report
-      puts "     Coverage: #{coverage[:coverage_percent]}% (#{coverage[:translated]}/#{coverage[:total_subtitles]})"
+      log "     Coverage: #{coverage[:coverage_percent]}% (#{coverage[:translated]}/#{coverage[:total_subtitles]})"
 
       if coverage[:missing_ids].any?
-        puts "     Missing IDs: #{coverage[:missing_ids].join(', ')}"
+        log "     Missing IDs: #{coverage[:missing_ids].join(', ')}"
       end
 
-      puts "[5/5] Done!"
+      log "[5/5] Done!"
 
       Result.new(
         srt_content: srt_output,
@@ -118,6 +120,12 @@ module Legendator
         model: @model,
         target_language: @target_language
       }
+    end
+
+    private
+
+    def log(message)
+      @logger&.call(message)
     end
   end
 end

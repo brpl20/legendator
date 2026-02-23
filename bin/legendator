@@ -1,30 +1,34 @@
 #!/usr/bin/env ruby
 
-require "dotenv"
-Dotenv.load
+begin
+  require "dotenv"
+  Dotenv.load
+rescue LoadError
+  # dotenv is optional — ENV vars can be set directly
+end
 
-require_relative "lib/legendator"
+require "legendator"
 
 # ─── CLI ─────────────────────────────────────────────
 #
 # Usage:
-#   ruby main.rb translate <file.srt> [options]
-#   ruby main.rb dry-run <file.srt> [options]
-#   ruby main.rb info <file.srt>
+#   legendator translate <file.srt> [options]
+#   legendator dry-run <file.srt> [options]
+#   legendator info <file.srt>
 #
 # Options:
 #   --provider=openai|openrouter
-#   --model=gpt-4o-mini
+#   --model=gpt-4.1-mini
 #   --lang=pt-BR
 #   --context="This is from Lord of the Rings"
 #   --max-tokens=3000
 #   --output=output.srt
 #
 # Examples:
-#   ruby main.rb translate test/fixtures/sample.srt --lang=pt-BR --context="Lord of the Rings opening narration"
-#   ruby main.rb translate test/fixtures/sample.srt --provider=openrouter --model=google/gemini-2.0-flash-001
-#   ruby main.rb dry-run test/fixtures/sample.srt
-#   ruby main.rb info test/fixtures/sample.srt
+#   legendator translate test/fixtures/sample.srt --lang=pt-BR --context="Lord of the Rings opening narration"
+#   legendator translate test/fixtures/sample.srt --provider=openrouter --model=google/gemini-2.0-flash-001
+#   legendator dry-run test/fixtures/sample.srt
+#   legendator info test/fixtures/sample.srt
 # ──────────────────────────────────────────────────────
 
 def parse_options(args)
@@ -65,7 +69,8 @@ def cmd_translate(file, options)
     model: options[:model],
     target_language: options[:lang],
     context: options[:context],
-    max_tokens_per_chunk: options[:max_tokens]
+    max_tokens_per_chunk: options[:max_tokens],
+    logger: ->(msg) { puts msg }
   )
 
   result = pipeline.run(content)
@@ -255,37 +260,37 @@ options = parse_options(ARGV[2..] || [])
 
 case command
 when "translate"
-  abort "Usage: ruby main.rb translate <file.srt> [options]" unless file
+  abort "Usage: legendator translate <file.srt> [options]" unless file
   abort "File not found: #{file}" unless File.exist?(file)
   cmd_translate(file, options)
 
 when "dry-run"
-  abort "Usage: ruby main.rb dry-run <file.srt> [options]" unless file
+  abort "Usage: legendator dry-run <file.srt> [options]" unless file
   abort "File not found: #{file}" unless File.exist?(file)
   cmd_dry_run(file, options)
 
 when "info"
-  abort "Usage: ruby main.rb info <file.srt> [options]" unless file
+  abort "Usage: legendator info <file.srt> [options]" unless file
   abort "File not found: #{file}" unless File.exist?(file)
   cmd_info(file, options)
 
 when "debug"
-  abort "Usage: ruby main.rb debug <file.srt> [options]" unless file
+  abort "Usage: legendator debug <file.srt> [options]" unless file
   abort "File not found: #{file}" unless File.exist?(file)
   cmd_debug(file, options)
 
 else
-  puts "Legendator - Subtitle Translator (Pure Ruby)"
+  puts "Legendator v#{Legendator::VERSION} - Subtitle Translator"
   puts ""
   puts "Commands:"
-  puts "  ruby main.rb translate <file.srt> [options]  - Translate an SRT file"
-  puts "  ruby main.rb dry-run <file.srt> [options]    - Estimate without calling AI"
-  puts "  ruby main.rb info <file.srt>                 - Show file information"
-  puts "  ruby main.rb debug <file.srt> [options]      - Export debug JSON with all intermediate data"
+  puts "  legendator translate <file.srt> [options]  - Translate an SRT file"
+  puts "  legendator dry-run <file.srt> [options]    - Estimate without calling AI"
+  puts "  legendator info <file.srt>                 - Show file information"
+  puts "  legendator debug <file.srt> [options]      - Export debug JSON with all intermediate data"
   puts ""
   puts "Options:"
   puts "  --provider=openai|openrouter"
-  puts "  --model=gpt-4o-mini"
+  puts "  --model=gpt-4.1-mini"
   puts "  --lang=pt-BR"
   puts "  --context=\"This is from Lord of the Rings\""
   puts "  --max-tokens=3000"

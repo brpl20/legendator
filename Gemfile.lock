@@ -1,3 +1,10 @@
+PATH
+  remote: .
+  specs:
+    legendator (0.1.0)
+      net-http
+      tiktoken_ruby (~> 0.0.9)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -59,14 +66,10 @@ PLATFORMS
 DEPENDENCIES
   debug (>= 1.0.0)
   dotenv (~> 3.0)
+  legendator!
   minitest (~> 5.0)
   minitest-reporters (~> 1.6)
-  net-http
   rake
-  tiktoken_ruby (~> 0.0.9)
-
-RUBY VERSION
-   ruby 3.4.7p58
 
 BUNDLED WITH
    2.7.2
